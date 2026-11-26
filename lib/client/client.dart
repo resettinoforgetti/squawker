@@ -95,7 +95,7 @@ class Twitter {
 
   static final FFCache _cache = FFCache();
 
-  static const graphqlSearchTimelineUriPath = '/graphql/nK1dw4oV3k4w5TdtcAdSww/SearchTimeline';
+  static const graphqlSearchTimelineUriPath = '/i/api/graphql/vLHjqbDv7TPFMBkIIO1nOA/SearchTimeline';
   static const searchTweetsUriPath = '/1.1/search/tweets.json';
 
   static final Map<String, String> defaultParams = {
@@ -210,7 +210,16 @@ class Twitter {
     'verified_phone_label_enabled': false,
     'vibe_api_enabled': false,
     'view_counts_everywhere_api_enabled': true,
-    'hidden_profile_subscriptions_enabled': false
+    'hidden_profile_subscriptions_enabled': false,
+    'rweb_cashtags_enabled': false,
+    'rweb_cashtags_composer_attachment_enabled': false,
+    'rweb_sports_post_context_enabled': false,
+    'x_elections_post_context_enabled': false,
+    'rweb_conversational_replies_downvote_enabled': false,
+    'content_disclosure_indicator_enabled': false,
+    'content_disclosure_ai_generated_indicator_enabled': false,
+    'responsive_web_nested_quote_preview_enabled': false,
+    'responsive_web_made_on_x_label_enabled': false
   };
 
   static Map<String, String> defaultFeaturesUnauthenticated = {
@@ -261,7 +270,7 @@ class Twitter {
   };
 
   static Future<Profile> getProfileById(String id) async {
-    var uri = Uri.https('api.x.com', '/graphql/Lxg1V9AiIzzXEiP2c8dRnw/UserByRestId', {
+    var uri = Uri.https('x.com', '/i/api/graphql/mxaYWwt52eAb6OAzYHMVzg/UserByRestId', {
       'variables': jsonEncode({
         'userId': id,
         'withHighlightedLabel': true,
@@ -510,9 +519,9 @@ class Twitter {
       'includePromotedContent': false,
       'withVoice': false
     };
-    var response = await _twitterApiAllowUnauthenticated.client.get(Uri.https('api.x.com', '/graphql/pq4JqttrkAz73WE6s2yUqg/TweetResultByRestId', {
+    var response = await _twitterApiAllowUnauthenticated.client.get(Uri.https('x.com', '/i/api/graphql/U8lc5aomF5krJzZ9vJ9wxg/TweetResultByRestId', {
       'variables': jsonEncode(variables),
-      'features': jsonEncode(defaultFeaturesUnauthenticated),
+      'features': jsonEncode(defaultFeatures),
     }));
     if (response.body.isEmpty) {
       return TweetStatus(chains: [], cursorBottom: null, cursorTop: null);
@@ -549,7 +558,7 @@ class Twitter {
       variables['cursor'] = cursor;
     }
 
-    var response = await _twitterApi.client.get(Uri.https('api.x.com', '/graphql/3XDB26fBve-MmjHaWTUZxA/TweetDetail', {
+    var response = await _twitterApi.client.get(Uri.https('x.com', '/i/api/graphql/dQDdKtt882nl-Km98FJGSQ/TweetDetail', {
       'variables': jsonEncode(variables),
       'features': jsonEncode(defaultFeatures),
     }));
@@ -583,18 +592,17 @@ class Twitter {
   static Future<TweetStatus> searchTweetsGraphql(String query, bool includeReplies, {int limit = 25, String? cursor, bool leanerFeeds = false, bool trending = false, RateFetchContext? fetchContext}) async {
     var variables = {
       "rawQuery": query,
-      "count": limit.toString(),
+      "count": limit,
+      "querySource": "typed_query",
       "product": trending ? 'Top' : 'Latest',
-      "withDownvotePerspective": false,
-      "withReactionsMetadata": false,
-      "withReactionsPerspective": false
+      "withGrokTranslatedBio": false
     };
 
     if (cursor != null) {
       variables['cursor'] = cursor;
     }
 
-    var uri = Uri.https('api.x.com', graphqlSearchTimelineUriPath, {
+    var uri = Uri.https('x.com', graphqlSearchTimelineUriPath, {
       'variables': jsonEncode(variables),
       'features': jsonEncode(defaultFeatures)
     });
@@ -752,18 +760,17 @@ class Twitter {
   static Future<SearchStatus<UserWithExtra>> searchUsersGraphql(String query, {int limit = 25, String? cursor}) async {
     var variables = {
       "rawQuery": query,
-      "count": limit.toString(),
+      "count": limit,
+      "querySource": "typed_query",
       "product": 'People',
-      "withDownvotePerspective": false,
-      "withReactionsMetadata": false,
-      "withReactionsPerspective": false
+      "withGrokTranslatedBio": false
     };
 
     if (cursor != null) {
       variables['cursor'] = cursor;
     }
 
-    var uri = Uri.https('api.x.com', graphqlSearchTimelineUriPath, {
+    var uri = Uri.https('x.com', graphqlSearchTimelineUriPath, {
       'variables': jsonEncode(variables),
       'features': jsonEncode(defaultFeatures)
     });
