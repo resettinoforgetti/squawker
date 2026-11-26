@@ -59,6 +59,32 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-build-
 
+      - name: Configure Gradle Maven Central mirror fallback
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat <<'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+          allprojects {
+            buildscript {
+              repositories {
+                maven { url "https://maven-central.storage-download.googleapis.com/maven2" }
+              }
+            }
+            repositories {
+              maven { url "https://maven-central.storage-download.googleapis.com/maven2" }
+            }
+          }
+          beforeSettings { settings ->
+            settings.pluginManagement {
+              repositories {
+                maven { url "https://maven-central.storage-download.googleapis.com/maven2" }
+                gradlePluginPortal()
+                google()
+                mavenCentral()
+              }
+            }
+          }
+          EOF
+
       - name: Build APKs
         run: |
           # Create a directory for our release APKs
