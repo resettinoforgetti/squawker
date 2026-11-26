@@ -177,7 +177,7 @@ class ClientTransaction {
 
   static List<List<int>> _get2dArray(
       List<int> keyBytes, html_dom.Document doc) {
-    final frames = doc.querySelectorAll('[id^="loading-x-anim"]');
+    final frames = doc.querySelectorAll('svg[id^="loading-x-anim"]');
     final frame = frames[keyBytes[5] % 4];
     final pathElement = frame.children[0].children[1];
     final d = pathElement.attributes['d']!.substring(9);

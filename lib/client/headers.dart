@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
+import 'package:http/http.dart' as http;
+import 'package:pref/pref.dart';
 import 'package:squawker/database/entities.dart';
 import 'package:squawker/client/x_client_transaction_id/client_transaction.dart';
 import 'package:squawker/constants.dart';
@@ -32,6 +34,21 @@ class TwitterHeaders {
         return null;
       }
 
+      final prefs = await PrefServiceShared.init(prefix: 'pref_');
+      final customProvider = (prefs.get(optionXClientTransactionIdProvider) as String?)?.trim();
+      if (customProvider != null &&
+          customProvider.isNotEmpty &&
+          customProvider != optionXClientTransactionIdProviderDefaultDomain) {
+        final endpoint = Uri.http(customProvider, '/generate-x-client-transaction-id', {'path': uri.path});
+        final response = await http.get(endpoint);
+        if (response.statusCode == 200) {
+          final id = jsonDecode(response.body)['x-client-transaction-id'];
+          if (id is String && id.isNotEmpty) {
+            return {'x-client-transaction-id': id};
+          }
+        }
+      }
+
       _futureInitialize ??= ClientTransaction.initialize();
       final ct = await _futureInitialize!;
       return {
@@ -39,6 +56,7 @@ class TwitterHeaders {
       };
     }
     catch (e) {
+      _futureInitialize = null;
       throw Exception('Error getting x-client-transaction-id: $e');
     }
   }
